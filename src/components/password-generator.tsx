@@ -46,13 +46,49 @@ export function PasswordGenerator() {
 
   const handleCopy = () => {
     if (!password) return;
-    navigator.clipboard.writeText(password);
-    setCopied(true);
-    toast({
-      title: "Copied to clipboard!",
-      description: "Your new password has been securely copied.",
-    });
-    setTimeout(() => setCopied(false), 2000);
+
+    const textArea = document.createElement("textarea");
+    textArea.value = password;
+    textArea.style.position = "fixed";
+    textArea.style.top = "0";
+    textArea.style.left = "0";
+    textArea.style.width = '2em';
+    textArea.style.height = '2em';
+    textArea.style.padding = '0';
+    textArea.style.border = 'none';
+    textArea.style.outline = 'none';
+    textArea.style.boxShadow = 'none';
+    textArea.style.background = 'transparent';
+
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+
+    try {
+      const successful = document.execCommand('copy');
+      if (successful) {
+        setCopied(true);
+        toast({
+          title: "Copied to clipboard!",
+          description: "Your new password has been securely copied.",
+        });
+        setTimeout(() => setCopied(false), 2000);
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Copy Failed",
+          description: "Unable to copy password to clipboard.",
+        });
+      }
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Copy Failed",
+        description: "An error occurred while trying to copy the password.",
+      });
+    }
+
+    document.body.removeChild(textArea);
   };
 
   useEffect(() => {
